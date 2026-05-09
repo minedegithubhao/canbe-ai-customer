@@ -15,10 +15,12 @@ import { EnterpriseOverviewPage } from './pages/EnterpriseOverviewPage';
 import { KnowledgePage } from './pages/KnowledgePage';
 import { KnowledgeUploadPage } from './pages/KnowledgeUploadPage';
 import { OrganizationPermissionsPage } from './pages/OrganizationPermissionsPage';
+import { PermissionMatrixPage } from './pages/PermissionMatrixPage';
 import { PlatformOverviewPage } from './pages/PlatformOverviewPage';
-import { RiskBadge } from './components/RiskBadge';
 import { RegisterPage } from './pages/RegisterPage';
+import { RoleDetailPage } from './pages/RoleDetailPage';
 import { RoleLoginPage } from './pages/RoleLoginPage';
+import { RolesPage } from './pages/RolesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TenantsPage } from './pages/TenantsPage';
 import { UsersPage } from './pages/UsersPage';
@@ -118,57 +120,9 @@ function EnterpriseEmptyPage({ title, description }: { title: string; descriptio
   );
 }
 
-function RoleSummaryPage({ roleId }: { roleId: RoleId }) {
-  const { state, dispatch } = useAppStore();
-  const role = state.roles.find((item) => item.id === roleId);
-  const boundUsers = state.users.filter((user) => user.roleIds.includes(roleId));
-
-  if (!role) {
-    return <EnterpriseEmptyPage title="角色不存在" description="未找到对应角色，完整角色详情会在下一阶段接入。" />;
-  }
-
-  return (
-    <section className="page-stack">
-      <div className="page-header enterprise-page-header">
-        <div>
-          <p className="eyebrow">角色摘要 / 下一阶段接入完整详情</p>
-          <h2 className="page-title">角色详情：{role.name}</h2>
-          <p className="page-description">{role.description}</p>
-        </div>
-        <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'enter-role-preview', roleId, returnTo: state.route })}>
-          以此角色预览
-        </button>
-      </div>
-      <div className="grid three">
-        <article className="card">
-          <p className="card-kicker">数据范围</p>
-          <h3 className="card-title">{role.dataScope}</h3>
-        </article>
-        <article className="card">
-          <p className="card-kicker">绑定成员</p>
-          <h3 className="card-title">{boundUsers.length} 人</h3>
-        </article>
-        <article className="card">
-          <p className="card-kicker">风险等级</p>
-          <RiskBadge level={role.riskLevel} />
-        </article>
-      </div>
-      <section className="card">
-        <h3 className="card-title">当前可见菜单</h3>
-        <div className="enterprise-route-list">
-          {role.visibleRoutes.map((route) => (
-            <span className="enterprise-route-pill" key={typeof route === 'string' ? route : route.name}>
-              {typeof route === 'string' ? route : route.name}
-            </span>
-          ))}
-        </div>
-      </section>
-    </section>
-  );
-}
-
 function renderEnterprisePage(route: Route) {
-  if (typeof route === 'object' && route.name === 'role-detail') return <RoleSummaryPage roleId={route.roleId} />;
+  if (typeof route === 'object' && route.name === 'role-detail') return <RoleDetailPage roleId={route.roleId} />;
+  if (typeof route === 'object' && route.name === 'role-preview') return <RoleDetailPage roleId={route.roleId} mode="preview" />;
   if (route === '/platform') return <PlatformOverviewPage />;
   if (route === '/platform/tenants') return <TenantsPage />;
   if (route === '/platform/plans') return <EnterpriseEmptyPage title="套餐方案" description="套餐配置页会在后续任务补齐，这里先保留平台菜单入口。" />;
@@ -177,8 +131,8 @@ function renderEnterprisePage(route: Route) {
   if (route === '/enterprise') return <EnterpriseOverviewPage />;
   if (route === '/enterprise/org') return <OrganizationPermissionsPage />;
   if (route === '/enterprise/users') return <UsersPage />;
-  if (route === '/enterprise/roles') return <EnterpriseEmptyPage title="角色治理" description="角色列表与详情将在下一阶段接入。" />;
-  if (route === '/enterprise/permissions') return <EnterpriseEmptyPage title="权限矩阵" description="权限矩阵将在下一阶段接入。" />;
+  if (route === '/enterprise/roles') return <RolesPage />;
+  if (route === '/enterprise/permissions') return <PermissionMatrixPage />;
 
   return null;
 }
