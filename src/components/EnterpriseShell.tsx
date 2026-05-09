@@ -20,6 +20,9 @@ import {
 import { useAppStore } from '../store';
 import type { DataScope, RoleDefinition, RoleId, Route } from '../types';
 import { DataScopeNotice } from './DataScopeNotice';
+import { EnterpriseTable } from './EnterpriseTable';
+import { MetricCard } from './MetricCard';
+import { RiskBadge } from './RiskBadge';
 import { StatusBadge } from './StatusBadge';
 import { RolePreviewBanner } from './RolePreviewBanner';
 
@@ -172,10 +175,10 @@ export function EnterpriseShell() {
           <div className="brand-mark">
             <Network size={22} aria-hidden="true" />
           </div>
-	          <div>
-	            <p className="brand-title">智能客服管理系统</p>
-	            <span className="brand-subtitle">{scopeLabels[activeRole.dataScope]}</span>
-	          </div>
+          <div>
+            <p className="brand-title">智能客服管理系统</p>
+            <span className="brand-subtitle">{scopeLabels[activeRole.dataScope]}</span>
+          </div>
         </div>
 
         <nav className="sidebar-nav">
@@ -213,13 +216,13 @@ export function EnterpriseShell() {
             <h1 className="topbar-title">{tenant?.name ?? state.merchant.name}</h1>
           </div>
 
-	          <div className="topbar-actions">
-	            <button className="btn btn-secondary enterprise-todo-button" type="button" onClick={() => navigate(defaultRoutes[activeRole.id])}>
-	              <ClipboardCheck size={16} aria-hidden="true" />
-	              待办 {todoCount}
-	            </button>
+          <div className="topbar-actions">
+            <button className="btn btn-secondary enterprise-todo-button" type="button" onClick={() => navigate(defaultRoutes[activeRole.id])}>
+              <ClipboardCheck size={16} aria-hidden="true" />
+              待办 {todoCount}
+            </button>
 
-	            <label className="enterprise-role-switcher">
+            <label className="enterprise-role-switcher">
               <span className="sr-only">切换角色</span>
               <select className="select" value={state.currentRole} onChange={(event) => switchRole(event.target.value as RoleId)}>
                 {state.roles.map((role) => (
@@ -310,11 +313,11 @@ export function EnterpriseShell() {
           </div>
         </header>
 
-	        <main className="content enterprise-content">
-	          <RolePreviewBanner />
-	          <DataScopeNotice scope={activeRole.dataScope} label={scopeLabels[activeRole.dataScope]} />
+        <main className="content enterprise-content">
+          <RolePreviewBanner />
+          <DataScopeNotice scope={activeRole.dataScope} label={scopeLabels[activeRole.dataScope]} />
 
-	          <section className="page-stack">
+          <section className="page-stack">
             <div className="page-header enterprise-page-header">
               <div>
                 <p className="eyebrow">{activeRole.name} / {scopeLabels[activeRole.dataScope]}</p>
@@ -329,11 +332,9 @@ export function EnterpriseShell() {
 
             <div className="grid four enterprise-metrics">
               {metrics.map((metric) => (
-                <article className="stat-card" key={metric.label}>
-                  <p className="card-kicker">{metric.label}</p>
-                  <p className="stat-value">{metric.value}</p>
-                  <p className="page-description">{metric.hint}</p>
-                </article>
+                <div key={metric.label}>
+                  <MetricCard label={metric.label} value={metric.value} hint={metric.hint} />
+                </div>
               ))}
             </div>
 
@@ -384,32 +385,28 @@ export function EnterpriseShell() {
               </section>
             </div>
 
-            <section className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>最近审计</th>
-                    <th>动作</th>
-                    <th>风险</th>
-                    <th>时间</th>
+            <EnterpriseTable ariaLabel="最近审计">
+              <thead>
+                <tr>
+                  <th>最近审计</th>
+                  <th>动作</th>
+                  <th>风险</th>
+                  <th>时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.auditLogs.slice(0, 5).map((log) => (
+                  <tr key={log.id}>
+                    <td>{log.target}</td>
+                    <td>{log.action}</td>
+                    <td>
+                      <RiskBadge level={log.riskLevel} />
+                    </td>
+                    <td>{log.createdAt}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {state.auditLogs.slice(0, 5).map((log) => (
-                    <tr key={log.id}>
-                      <td>{log.target}</td>
-                      <td>{log.action}</td>
-                      <td>
-                        <span className={`badge ${log.riskLevel === 'high' ? 'badge-danger' : log.riskLevel === 'medium' ? 'badge-warning' : 'badge-success'}`}>
-                          {log.riskLevel}
-                        </span>
-                      </td>
-                      <td>{log.createdAt}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
+                ))}
+              </tbody>
+            </EnterpriseTable>
           </section>
         </main>
       </div>
