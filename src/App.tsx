@@ -6,14 +6,20 @@ import { AppStoreProvider, useAppStore } from './store';
 import type { RoleId, Route } from './types';
 import { AgentFormPage } from './pages/AgentFormPage';
 import { AgentsPage } from './pages/AgentsPage';
+import { AiCapabilityOverviewPage } from './pages/AiCapabilityOverviewPage';
+import { AssistantConfigPage } from './pages/AssistantConfigPage';
 import { BillingPage } from './pages/BillingPage';
 import { ConversationsPage } from './pages/ConversationsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DemoStorePage } from './pages/DemoStorePage';
+import { EffectEvaluationPage } from './pages/EffectEvaluationPage';
 import { EmbedPage } from './pages/EmbedPage';
 import { EnterpriseOverviewPage } from './pages/EnterpriseOverviewPage';
+import { KnowledgeBuildPage } from './pages/KnowledgeBuildPage';
 import { KnowledgePage } from './pages/KnowledgePage';
+import { KnowledgeReviewPage } from './pages/KnowledgeReviewPage';
 import { KnowledgeUploadPage } from './pages/KnowledgeUploadPage';
+import { MissOptimizationPage } from './pages/MissOptimizationPage';
 import { OrganizationPermissionsPage } from './pages/OrganizationPermissionsPage';
 import { PermissionMatrixPage } from './pages/PermissionMatrixPage';
 import { PlatformOverviewPage } from './pages/PlatformOverviewPage';
@@ -133,6 +139,14 @@ function renderEnterprisePage(route: Route) {
   if (route === '/enterprise/users') return <UsersPage />;
   if (route === '/enterprise/roles') return <RolesPage />;
   if (route === '/enterprise/permissions') return <PermissionMatrixPage />;
+  if (route === '/enterprise/ai') return <AiCapabilityOverviewPage />;
+  if (route === '/enterprise/knowledge') return <KnowledgeBuildPage />;
+  if (route === '/enterprise/review') return <KnowledgeReviewPage />;
+  if (route === '/enterprise/misses') return <MissOptimizationPage />;
+  if (route === '/enterprise/assistants') return <AssistantConfigPage />;
+  if (route === '/enterprise/evaluation') return <EffectEvaluationPage />;
+  if (route === '/department/review') return <KnowledgeReviewPage />;
+  if (route === '/department/misses') return <MissOptimizationPage />;
 
   return null;
 }
