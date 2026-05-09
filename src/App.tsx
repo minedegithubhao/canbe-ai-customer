@@ -15,6 +15,14 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SettingsPage } from './pages/SettingsPage';
 
+function isEnterpriseFallbackRoute(route: Route) {
+  if (typeof route === 'object') {
+    return route.name === 'role-detail' || route.name === 'role-preview';
+  }
+
+  return route.startsWith('/platform') || route.startsWith('/enterprise') || route.startsWith('/department') || route.startsWith('/agent');
+}
+
 function ForgotPasswordPage() {
   const { dispatch } = useAppStore();
 
@@ -63,6 +71,7 @@ function AppRouteContent() {
       {route === '/app/settings' ? <SettingsPage /> : null}
       {typeof route === 'object' && route.name === 'agent-edit' ? <AgentFormPage agentId={route.agentId} /> : null}
       {typeof route === 'object' && route.name === 'agent-embed' ? <EmbedPage agentId={route.agentId} /> : null}
+      {isEnterpriseFallbackRoute(route) ? <DashboardPage /> : null}
     </AppShell>
   );
 }
