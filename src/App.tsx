@@ -13,9 +13,11 @@ import { DemoStorePage } from './pages/DemoStorePage';
 import { EmbedPage } from './pages/EmbedPage';
 import { KnowledgePage } from './pages/KnowledgePage';
 import { KnowledgeUploadPage } from './pages/KnowledgeUploadPage';
+import { PlatformOverviewPage } from './pages/PlatformOverviewPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { RoleLoginPage } from './pages/RoleLoginPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { TenantsPage } from './pages/TenantsPage';
 
 const enterpriseRoutes = new Set<Route>([
   '/platform',
@@ -103,6 +105,25 @@ function ForgotPasswordPage() {
   );
 }
 
+function EnterpriseEmptyPage({ title, description }: { title: string; description: string }) {
+  return (
+    <section className="empty-state">
+      <h2 className="empty-title">{title}</h2>
+      <p className="page-description">{description}</p>
+    </section>
+  );
+}
+
+function renderEnterprisePage(route: Route) {
+  if (route === '/platform') return <PlatformOverviewPage />;
+  if (route === '/platform/tenants') return <TenantsPage />;
+  if (route === '/platform/plans') return <EnterpriseEmptyPage title="套餐方案" description="套餐配置页会在后续任务补齐，这里先保留平台菜单入口。" />;
+  if (route === '/platform/config') return <EnterpriseEmptyPage title="全局配置" description="平台级全局配置会在后续任务补齐。" />;
+  if (route === '/platform/logs') return <EnterpriseEmptyPage title="平台日志" description="平台日志会在审计日志页面完成后接入。" />;
+
+  return null;
+}
+
 function AppRouteContent() {
   const { state } = useAppStore();
   const route: Route = state.route;
@@ -124,7 +145,7 @@ function AppRouteContent() {
   }
 
   if (isEnterpriseFallbackRoute(route)) {
-    return <EnterpriseShell />;
+    return <EnterpriseShell>{renderEnterprisePage(route)}</EnterpriseShell>;
   }
 
   return (

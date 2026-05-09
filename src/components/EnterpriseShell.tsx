@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   Activity,
   Bell,
@@ -126,7 +126,11 @@ function routeSection(role: RoleDefinition) {
   return '个人队列';
 }
 
-export function EnterpriseShell() {
+interface EnterpriseShellProps {
+  children?: ReactNode;
+}
+
+export function EnterpriseShell({ children }: EnterpriseShellProps) {
   const { state, dispatch } = useAppStore();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -317,97 +321,99 @@ export function EnterpriseShell() {
           <RolePreviewBanner />
           <DataScopeNotice scope={activeRole.dataScope} label={scopeLabels[activeRole.dataScope]} />
 
-          <section className="page-stack">
-            <div className="page-header enterprise-page-header">
-              <div>
-                <p className="eyebrow">{activeRole.name} / {scopeLabels[activeRole.dataScope]}</p>
-                <h2 className="page-title">{currentLabel}</h2>
-                <p className="page-description">{currentRouteDescription}</p>
+          {children ?? (
+            <section className="page-stack">
+              <div className="page-header enterprise-page-header">
+                <div>
+                  <p className="eyebrow">{activeRole.name} / {scopeLabels[activeRole.dataScope]}</p>
+                  <h2 className="page-title">{currentLabel}</h2>
+                  <p className="page-description">{currentRouteDescription}</p>
+                </div>
+                <button className="btn btn-secondary" type="button" onClick={() => navigate(defaultRoutes[activeRole.id])}>
+                  <LayoutDashboard size={16} aria-hidden="true" />
+                  默认页
+                </button>
               </div>
-              <button className="btn btn-secondary" type="button" onClick={() => navigate(defaultRoutes[activeRole.id])}>
-                <LayoutDashboard size={16} aria-hidden="true" />
-                默认页
-              </button>
-            </div>
 
-            <div className="grid four enterprise-metrics">
-              {metrics.map((metric) => (
-                <div key={metric.label}>
-                  <MetricCard label={metric.label} value={metric.value} hint={metric.hint} />
-                </div>
-              ))}
-            </div>
-
-            <div className="grid two enterprise-dashboard-grid">
-              <section className="card">
-                <div className="card-header">
-                  <div>
-                    <h3 className="card-title">数据范围</h3>
-                    <p className="card-kicker">{scopeLabels[activeRole.dataScope]}</p>
+              <div className="grid four enterprise-metrics">
+                {metrics.map((metric) => (
+                  <div key={metric.label}>
+                    <MetricCard label={metric.label} value={metric.value} hint={metric.hint} />
                   </div>
-                  <Activity size={18} aria-hidden="true" />
-                </div>
-                <dl className="enterprise-definition-list">
-                  <div>
-                    <dt>租户</dt>
-                    <dd>{tenant?.name ?? '未选择'}</dd>
-                  </div>
-                  <div>
-                    <dt>角色</dt>
-                    <dd>{activeRole.name}</dd>
-                  </div>
-                  <div>
-                    <dt>成员绑定</dt>
-                    <dd>{activeRole.boundUsers} 人</dd>
-                  </div>
-                  <div>
-                    <dt>允许动作</dt>
-                    <dd>{activeRole.allowedActions.slice(0, 3).join(' / ')}</dd>
-                  </div>
-                </dl>
-              </section>
-
-              <section className="card">
-                <div className="card-header">
-                  <div>
-                    <h3 className="card-title">当前可见入口</h3>
-                    <p className="card-kicker">由 active role visibleRoutes 过滤</p>
-                  </div>
-                  <ClipboardCheck size={18} aria-hidden="true" />
-                </div>
-                <div className="enterprise-route-list">
-                  {visibleRoutes.slice(0, 8).map((route) => (
-                    <button className="enterprise-route-pill" type="button" key={route} onClick={() => navigate(route)}>
-                      {routeLabel(route, state.roles)}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </div>
-
-            <EnterpriseTable ariaLabel="最近审计">
-              <thead>
-                <tr>
-                  <th>最近审计</th>
-                  <th>动作</th>
-                  <th>风险</th>
-                  <th>时间</th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.auditLogs.slice(0, 5).map((log) => (
-                  <tr key={log.id}>
-                    <td>{log.target}</td>
-                    <td>{log.action}</td>
-                    <td>
-                      <RiskBadge level={log.riskLevel} />
-                    </td>
-                    <td>{log.createdAt}</td>
-                  </tr>
                 ))}
-              </tbody>
-            </EnterpriseTable>
-          </section>
+              </div>
+
+              <div className="grid two enterprise-dashboard-grid">
+                <section className="card">
+                  <div className="card-header">
+                    <div>
+                      <h3 className="card-title">数据范围</h3>
+                      <p className="card-kicker">{scopeLabels[activeRole.dataScope]}</p>
+                    </div>
+                    <Activity size={18} aria-hidden="true" />
+                  </div>
+                  <dl className="enterprise-definition-list">
+                    <div>
+                      <dt>租户</dt>
+                      <dd>{tenant?.name ?? '未选择'}</dd>
+                    </div>
+                    <div>
+                      <dt>角色</dt>
+                      <dd>{activeRole.name}</dd>
+                    </div>
+                    <div>
+                      <dt>成员绑定</dt>
+                      <dd>{activeRole.boundUsers} 人</dd>
+                    </div>
+                    <div>
+                      <dt>允许动作</dt>
+                      <dd>{activeRole.allowedActions.slice(0, 3).join(' / ')}</dd>
+                    </div>
+                  </dl>
+                </section>
+
+                <section className="card">
+                  <div className="card-header">
+                    <div>
+                      <h3 className="card-title">当前可见入口</h3>
+                      <p className="card-kicker">由 active role visibleRoutes 过滤</p>
+                    </div>
+                    <ClipboardCheck size={18} aria-hidden="true" />
+                  </div>
+                  <div className="enterprise-route-list">
+                    {visibleRoutes.slice(0, 8).map((route) => (
+                      <button className="enterprise-route-pill" type="button" key={route} onClick={() => navigate(route)}>
+                        {routeLabel(route, state.roles)}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              <EnterpriseTable ariaLabel="最近审计">
+                <thead>
+                  <tr>
+                    <th>最近审计</th>
+                    <th>动作</th>
+                    <th>风险</th>
+                    <th>时间</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {state.auditLogs.slice(0, 5).map((log) => (
+                    <tr key={log.id}>
+                      <td>{log.target}</td>
+                      <td>{log.action}</td>
+                      <td>
+                        <RiskBadge level={log.riskLevel} />
+                      </td>
+                      <td>{log.createdAt}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </EnterpriseTable>
+            </section>
+          )}
         </main>
       </div>
     </div>

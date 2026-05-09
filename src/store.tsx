@@ -97,6 +97,7 @@ type Action =
   | { type: 'review-knowledge'; knowledgeId: string; status: 'published' | 'rejected'; reason?: string }
   | { type: 'create-miss-task'; missId: string; assignee: string }
   | { type: 'assign-conversation'; conversationId: string; userId: string }
+  | { type: 'toggle-tenant-status'; tenantId: string }
   | { type: 'view-sensitive-info'; target: string; summary?: string };
 
 const initialState: AppState = {
@@ -520,6 +521,32 @@ function reducer(state: AppState, action: Action): AppState {
           ...state.auditLogs,
         ],
         toasts: [...state.toasts, { id: makeId('toast'), message: '会话已分配', tone: 'success' }],
+      };
+    }
+    case 'toggle-tenant-status': {
+      const tenant = state.tenants.find((item) => item.id === action.tenantId);
+      const nextStatus = tenant?.status === 'paused' ? 'active' : 'paused';
+      return {
+        ...state,
+        tenants: state.tenants.map((item) => (item.id === action.tenantId ? { ...item, status: nextStatus } : item)),
+        auditLogs: [
+          audit(state, {
+            target: tenant?.name ?? action.tenantId,
+            action: nextStatus === 'paused' ? '停用企业' : '恢复企业',
+            riskLevel: 'medium',
+            dataScope: 'all-tenants',
+            summary: `将企业「${tenant?.name ?? action.tenantId}」状态调整为 ${nextStatus}。`,
+          }),
+          ...state.auditLogs,
+        ],
+        toasts: [
+          ...state.toasts,
+          {
+            id: makeId('toast'),
+            message: nextStatus === 'paused' ? '已模拟停用企业' : '已模拟恢复企业',
+            tone: 'success',
+          },
+        ],
       };
     }
     case 'view-sensitive-info':
