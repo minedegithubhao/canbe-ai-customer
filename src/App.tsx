@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { AppShell } from './components/AppShell';
+import { EnterpriseShell } from './components/EnterpriseShell';
 import { Toast } from './components/Toast';
 import { AppStoreProvider, useAppStore } from './store';
-import type { Route } from './types';
+import type { RoleId, Route } from './types';
 import { AgentFormPage } from './pages/AgentFormPage';
 import { AgentsPage } from './pages/AgentsPage';
 import { BillingPage } from './pages/BillingPage';
@@ -11,16 +13,78 @@ import { DemoStorePage } from './pages/DemoStorePage';
 import { EmbedPage } from './pages/EmbedPage';
 import { KnowledgePage } from './pages/KnowledgePage';
 import { KnowledgeUploadPage } from './pages/KnowledgeUploadPage';
-import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { RoleLoginPage } from './pages/RoleLoginPage';
 import { SettingsPage } from './pages/SettingsPage';
+
+const enterpriseRoutes = new Set<Route>([
+  '/platform',
+  '/platform/tenants',
+  '/platform/plans',
+  '/platform/config',
+  '/platform/logs',
+  '/enterprise',
+  '/enterprise/org',
+  '/enterprise/users',
+  '/enterprise/roles',
+  '/enterprise/permissions',
+  '/enterprise/ai',
+  '/enterprise/knowledge',
+  '/enterprise/review',
+  '/enterprise/misses',
+  '/enterprise/assistants',
+  '/enterprise/evaluation',
+  '/enterprise/conversations',
+  '/enterprise/handoff',
+  '/enterprise/routing',
+  '/enterprise/channels',
+  '/enterprise/reports',
+  '/enterprise/audit',
+  '/enterprise/settings',
+  '/department',
+  '/department/conversations',
+  '/department/handoff',
+  '/department/review',
+  '/department/misses',
+  '/department/load',
+  '/agent',
+  '/agent/conversations',
+  '/agent/knowledge',
+  '/agent/feedback',
+]);
 
 function isEnterpriseFallbackRoute(route: Route) {
   if (typeof route === 'object') {
     return route.name === 'role-detail' || route.name === 'role-preview';
   }
 
-  return route.startsWith('/platform') || route.startsWith('/enterprise') || route.startsWith('/department') || route.startsWith('/agent');
+  return enterpriseRoutes.has(route);
+}
+
+const defaultRoutes: Record<RoleId, Route> = {
+  'platform-admin': '/platform',
+  'enterprise-admin': '/enterprise',
+  'department-lead': '/department',
+  agent: '/agent',
+};
+
+function RouteFallbackPage() {
+  const { state, dispatch } = useAppStore();
+  const defaultRoute = defaultRoutes[state.currentRole];
+
+  useEffect(() => {
+    dispatch({ type: 'navigate', route: defaultRoute });
+  }, [defaultRoute, dispatch]);
+
+  return (
+    <section className="empty-state">
+      <h2 className="empty-title">正在返回默认工作台</h2>
+      <p className="page-description">当前入口不在可用路由内，系统会回到当前角色的默认首页。</p>
+      <button className="btn btn-primary" type="button" onClick={() => dispatch({ type: 'navigate', route: defaultRoute })}>
+        立即返回
+      </button>
+    </section>
+  );
 }
 
 function ForgotPasswordPage() {
@@ -44,7 +108,7 @@ function AppRouteContent() {
   const route: Route = state.route;
 
   if (route === '/login') {
-    return <LoginPage />;
+    return <RoleLoginPage />;
   }
 
   if (route === '/register') {
@@ -59,6 +123,10 @@ function AppRouteContent() {
     return <DemoStorePage />;
   }
 
+  if (isEnterpriseFallbackRoute(route)) {
+    return <EnterpriseShell />;
+  }
+
   return (
     <AppShell>
       {route === '/app' ? <DashboardPage /> : null}
@@ -71,7 +139,17 @@ function AppRouteContent() {
       {route === '/app/settings' ? <SettingsPage /> : null}
       {typeof route === 'object' && route.name === 'agent-edit' ? <AgentFormPage agentId={route.agentId} /> : null}
       {typeof route === 'object' && route.name === 'agent-embed' ? <EmbedPage agentId={route.agentId} /> : null}
-      {isEnterpriseFallbackRoute(route) ? <DashboardPage /> : null}
+      {route !== '/app' &&
+      route !== '/app/agents' &&
+      route !== '/app/agents/new' &&
+      route !== '/app/knowledge' &&
+      route !== '/app/knowledge/upload' &&
+      route !== '/app/conversations' &&
+      route !== '/app/billing' &&
+      route !== '/app/settings' &&
+      !(typeof route === 'object' && (route.name === 'agent-edit' || route.name === 'agent-embed')) ? (
+        <RouteFallbackPage />
+      ) : null}
     </AppShell>
   );
 }
